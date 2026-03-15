@@ -12,6 +12,7 @@ BINANCE_API_SECRET = os.environ.get("BINANCE_API_SECRET", "YOUR_API_SECRET")
 TRADING_SYMBOL = "BTC/USDT"
 TIMEFRAME = "1h"
 RISK_REWARD_RATIO = 2.0  # Minimum 1:2 R:R
+STRATEGY_TYPE = "SMC"    # "EMA" or "SMC"
 
 # Database Settings
 DATABASE_URI = "sqlite:///trading.db"

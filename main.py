@@ -3,6 +3,7 @@ import schedule
 import config
 from data_fetcher import DataFetcher
 from strategy import Strategy
+from smc_strategy import SMCStrategy
 from visualizer import Visualizer
 from notifier import Notifier
 from trend_analyzer import TrendAnalyzer
@@ -11,7 +12,12 @@ from database import init_db, Trade, TradeStatus
 class TradingBot:
     def __init__(self):
         self.fetcher = DataFetcher()
-        self.strategy = Strategy()
+
+        if getattr(config, 'STRATEGY_TYPE', 'EMA') == 'SMC':
+            self.strategy = SMCStrategy(risk_reward=config.RISK_REWARD_RATIO)
+        else:
+            self.strategy = Strategy(risk_reward=config.RISK_REWARD_RATIO)
+
         self.visualizer = Visualizer()
         self.notifier = Notifier()
         self.db_session = init_db()
@@ -173,8 +179,16 @@ def run_bot(test_mode=False):
     bot = TradingBot()
     analyzer = TrendAnalyzer(bot.fetcher, bot.notifier, bot.visualizer)
 
-    # Schedule trend analysis every 4 hours
-    schedule.every(4).hours.do(analyzer.analyze)
+    # Schedule trend analysis at exact UTC 4H candle close times
+    # Binance 4H candles close at 00:00, 04:00, 08:00, 12:00, 16:00, 20:00 UTC
+    # Using schedule module to run at these specific times in UTC
+    # Since schedule module uses local time, we configure it carefully or just run a loop check
+    schedule.every().day.at("00:00", "UTC").do(analyzer.analyze)
+    schedule.every().day.at("04:00", "UTC").do(analyzer.analyze)
+    schedule.every().day.at("08:00", "UTC").do(analyzer.analyze)
+    schedule.every().day.at("12:00", "UTC").do(analyzer.analyze)
+    schedule.every().day.at("16:00", "UTC").do(analyzer.analyze)
+    schedule.every().day.at("20:00", "UTC").do(analyzer.analyze)
 
     # Initial run for tests
     analyzer.analyze()
