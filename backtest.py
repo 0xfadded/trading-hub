@@ -1,13 +1,17 @@
 import config
 from data_fetcher import DataFetcher
 from strategy import Strategy
+from smc_strategy import SMCStrategy
 import pandas as pd
 import numpy as np
 
 class Backtester:
     def __init__(self, symbol="BTC/USDT", timeframe="1h", limit=1000):
         self.fetcher = DataFetcher()
-        self.strategy = Strategy()
+        if getattr(config, 'STRATEGY_TYPE', 'EMA') == 'SMC':
+            self.strategy = SMCStrategy(risk_reward=config.RISK_REWARD_RATIO)
+        else:
+            self.strategy = Strategy(risk_reward=config.RISK_REWARD_RATIO)
         self.symbol = symbol
         self.timeframe = timeframe
         self.limit = limit

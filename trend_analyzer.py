@@ -3,6 +3,7 @@ from data_fetcher import DataFetcher
 from strategy import Strategy
 from visualizer import Visualizer
 from notifier import Notifier
+from advanced_analysis import AdvancedAnalyzer
 import time
 
 class TrendAnalyzer:
@@ -11,6 +12,7 @@ class TrendAnalyzer:
         self.notifier = notifier or Notifier()
         self.visualizer = visualizer or Visualizer()
         self.strategy = Strategy()  # Use strategy to calculate EMAs
+        self.advanced_analyzer = AdvancedAnalyzer()
         self.symbol = config.TRADING_SYMBOL
         self.timeframes = ['1h', '4h', '1d', '1w']
 
@@ -45,11 +47,16 @@ class TrendAnalyzer:
                 else:
                     trend = "Neutral ↔️"
 
+                wyckoff = self.advanced_analyzer.detect_wyckoff(df)
+                elliott = self.advanced_analyzer.detect_elliott_wave(df)
+
                 analysis[tf] = {
                     'trend': trend,
                     'close': close,
                     'ema_short': ema_short,
-                    'ema_long': ema_long
+                    'ema_long': ema_long,
+                    'wyckoff': wyckoff,
+                    'elliott': elliott
                 }
 
             # Rate limiting pause
@@ -62,6 +69,8 @@ class TrendAnalyzer:
                 data = analysis[tf]
                 message += f"*{tf.upper()}*: {data['trend']}\n"
                 message += f"  Close: {data['close']:.2f} | EMA9: {data['ema_short']:.2f} | EMA21: {data['ema_long']:.2f}\n"
+                message += f"  Wyckoff: {data['wyckoff']}\n"
+                message += f"  Elliott: {data['elliott']}\n\n"
 
         # Generate combined/representative chart
         chart_path = None

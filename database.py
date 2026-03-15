@@ -38,9 +38,8 @@ def init_db(db_path='sqlite:///trading.db'):
     return sessionmaker(bind=engine)()
 
 if __name__ == "__main__":
-    print("Initializing database...")
-    session = init_db('sqlite:///test_trading.db')
+    import config
+    print(f"Initializing database at {config.DATABASE_URI}...")
+    session = init_db(config.DATABASE_URI)
     print("Database initialized successfully.")
     session.close()
-    if os.path.exists('test_trading.db'):
-        os.remove('test_trading.db')
