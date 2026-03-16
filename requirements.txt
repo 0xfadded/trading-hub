@@ -1,8 +1,0 @@
-ccxt
-pandas
-matplotlib
-mplfinance
-requests
-schedule
-sqlalchemy
-pytz

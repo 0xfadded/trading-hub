@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 *.db
 charts/
+
+# Added by cargo
+
+/target

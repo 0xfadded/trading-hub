@@ -1,0 +1,18 @@
+[package]
+name = "trading_bot"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+tokio = { version = "1.37.0", features = ["full"] }
+reqwest = { version = "0.12.3", features = ["json", "multipart", "rustls-tls"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+chrono = { version = "0.4", features = ["serde"] }
+rusqlite = { version = "0.31.0", features = ["bundled"] }
+r2d2 = "0.8"
+r2d2_sqlite = "0.24.0"
+plotters = { version = "0.3.5", default-features = false, features = ["bitmap_backend", "bitmap_encoder", "bitmap_gif", "line_series", "point_series", "candlestick", "datetime"] }
+dotenv = "0.15.0"
+futures = "0.3"
+ta = "0.5.0" # Technical analysis crate for EMAs/ATR
